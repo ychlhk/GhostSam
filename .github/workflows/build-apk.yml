@@ -1,0 +1,62 @@
+name: build-apk
+
+# 在 GitHub Actions 上构建 GhostSam APK（不在本地/手机里编译）。
+# 触发：推送 main，或手动 Run workflow。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" || true
+          sdkmanager "platforms;android-37" "ndk;30.0.15729638" "cmake;3.22.1" \
+            || sdkmanager --channel=3 "platforms;android-37" "ndk;30.0.15729638" "cmake;3.22.1"
+
+      - name: Build release APK
+        working-directory: app
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Sign APK
+        run: |
+          set -euo pipefail
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          keytool -genkeypair -noprompt \
+            -keystore "$RUNNER_TEMP/ci.jks" -storepass ghostsam -keypass ghostsam \
+            -alias ghostsam -keyalg RSA -keysize 4096 -validity 10000 \
+            -dname "CN=GhostSam CI, OU=CI, O=GhostSam, C=US"
+          APK="$(ls app/app/build/outputs/apk/release/*.apk | head -1)"
+          "$BT/zipalign" -p -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/ci.jks" --ks-pass pass:ghostsam --key-pass pass:ghostsam \
+            --out GhostSam-signed.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs GhostSam-signed.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GhostSam-apk
+          path: GhostSam-signed.apk
+          if-no-files-found: error
