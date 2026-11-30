@@ -43,6 +43,10 @@ object Contract {
 
     const val LEGACY_ENV_NO_KSU = "GHOSTLOCK_NO_KSU"
 
+    /** Manager package for the standard route's late-load argv (`--package-name`); resolved from
+     *  the installed manager by RootManagers, default `me.weishu.kernelsu` in su_daemon. */
+    const val ENV_KSU_PACKAGE = "GHOSTSAM_KSU_PACKAGE"
+
     /** Paths removed before staging (`rm -f`): stale same-size files bypass the write-size cache;
      *  leftover status/env can be mistaken for this run's result. */
     val STALE_FILES = listOf(

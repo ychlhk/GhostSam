@@ -3,10 +3,26 @@ package com.snothin.ghostsam.data.channel
 import android.os.SystemClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
-/** su (root) channel, parallel to Shizuku: KernelSU's su is independent of Shizuku;
- *  unified entry is [ShizukuController.execPrivileged]. */
+/** su (root) channel, parallel to Shizuku: a manager's su is independent of Shizuku;
+ *  unified entry is [ShizukuController.execPrivileged].
+ *
+ *  The manager's su path differs per fork (APatch: /data/adb/ap/bin, KernelSU family:
+ *  /data/adb/ksu/bin, both usually also symlinked into /system/bin), so every probe walks the
+ *  candidate list instead of trusting PATH alone. */
 object SuController {
+
+    private val SU_CANDIDATES = listOf(
+        "/system/bin/su",
+        "/data/adb/ksu/bin/su",
+        "/data/adb/ap/bin/su",
+        "su",
+    )
+
+    /** First existing candidate (absolute paths win over the PATH lookup). */
+    private fun suBinary(): String =
+        SU_CANDIDATES.firstOrNull { it == "su" || File(it).canExecute() } ?: "su"
 
     private const val CACHE_TTL_OK_MILLIS = Long.MAX_VALUE
 
@@ -41,7 +57,7 @@ object SuController {
                 if (SystemClock.elapsedRealtime() - cachedAtMillis < ttl) return doubleCheck
             }
             val result = runCatching {
-                val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "id"))
+                val process = Runtime.getRuntime().exec(arrayOf(suBinary(), "-c", "id"))
                 val output = collectProcessOutput(process, timeoutMillis = PROBE_TIMEOUT_MILLIS)
                 output.contains("uid=0")
             }.getOrDefault(false)
@@ -56,7 +72,7 @@ object SuController {
         timeoutMillis: Long = 20_000,
     ): String = withContext(Dispatchers.IO) {
         try {
-            val process = Runtime.getRuntime().exec(arrayOf("su", "-c", command))
+            val process = Runtime.getRuntime().exec(arrayOf(suBinary(), "-c", command))
             try {
                 collectProcessOutput(process, timeoutMillis)
             } finally {
@@ -68,6 +84,6 @@ object SuController {
     }
 
     fun spawnShell(): Process? = runCatching {
-        Runtime.getRuntime().exec(arrayOf("su"))
+        Runtime.getRuntime().exec(arrayOf(suBinary()))
     }.getOrNull()
 }

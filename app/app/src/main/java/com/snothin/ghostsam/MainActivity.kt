@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import com.snothin.ghostsam.data.manager.RootManagers
 import com.snothin.ghostsam.data.prefs.ThemePrefs
 import com.snothin.ghostsam.data.channel.ExploitChannel
 import com.snothin.ghostsam.data.prefs.SettingsPrefs
@@ -33,6 +34,12 @@ class MainActivity : ComponentActivity() {
         // Built-in adb wireless-debug bridge init (idempotent; the default exploit channel).
         AdbController.init(this)
         ExploitChannel.setMode(SettingsPrefs.executionMode(this))
+
+        // Root-manager discovery (package table + libksud.so/libapd.so probe) off the main thread:
+        // the UI and the exploit path then read the cached result.
+        Thread { RootManagers.installed(applicationContext) }
+            .apply { isDaemon = true }
+            .start()
 
         setContent {
             var appSettings by remember { mutableStateOf(ThemeController.getAppSettings(this)) }

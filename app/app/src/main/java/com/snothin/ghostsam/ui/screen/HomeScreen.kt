@@ -71,7 +71,7 @@ import com.snothin.ghostsam.data.exploit.ExploitViewModel
 import com.snothin.ghostsam.data.exploit.PayloadScheme
 import com.snothin.ghostsam.data.exploit.isRunning
 import com.snothin.ghostsam.data.device.KernelSuProbe
-import com.snothin.ghostsam.data.prefs.KsudVariant
+import com.snothin.ghostsam.data.manager.RootManagers
 import com.snothin.ghostsam.data.prefs.PayloadProfile
 import com.snothin.ghostsam.data.prefs.PayloadProfileKind
 import com.snothin.ghostsam.data.prefs.PayloadProfileStore
@@ -169,12 +169,10 @@ private fun HomeMiuix(
     LaunchedEffect(Unit) {
         SettingsPrefs.payloadSchemeFlow.drop(1).collect { payloadScheme = it }
     }
-    var ksudVariant by remember { mutableStateOf(SettingsPrefs.ksudVariant(context)) }
-    LaunchedEffect(Unit) {
-        SettingsPrefs.ksudVariantFlow.drop(1).collect { ksudVariant = it }
-    }
-    val nextVariant = remember(payloadScheme, ksudVariant) {
-        SettingsPrefs.effectiveKsudVariant(context) == KsudVariant.Next
+    // A manager found only by the native-lib scan is a renamed/spoofed build: the manager card
+    // then shows the "detected by scan" hint instead of the catalog label.
+    val nextVariant = remember(payloadScheme, managerInstalled) {
+        RootManagers.selected(context)?.builtin == false
     }
     val payloadRouteKind =
         if (payloadScheme == PayloadScheme.DfrStandalone) {

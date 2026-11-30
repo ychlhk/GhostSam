@@ -63,6 +63,7 @@ import com.snothin.ghostsam.data.prefs.ExploitPrefs
 import com.snothin.ghostsam.data.exploit.PayloadScheme
 import com.snothin.ghostsam.data.exploit.RunState
 import com.snothin.ghostsam.data.exploit.StandaloneDfr
+import com.snothin.ghostsam.data.manager.RootManagers
 import com.snothin.ghostsam.data.prefs.KsudVariant
 import com.snothin.ghostsam.data.prefs.SettingsPrefs
 import com.snothin.ghostsam.ui.component.NumberInputDialog
@@ -121,6 +122,11 @@ private class SettingsMainState(
     var schemeStatus by mutableStateOf("")
     var ksudVariant by mutableStateOf(SettingsPrefs.ksudVariant(context))
     var ksudVariantStatus by mutableStateOf("")
+    // Root manager: "" = auto-detect, "bundled" = bundled ksud, else the pinned manager package.
+    var managerChoice by mutableStateOf(SettingsPrefs.managerPackage(context))
+    var managerLabel by mutableStateOf(RootManagers.label(context))
+    var managerDetail by mutableStateOf(RootManagers.detail(context))
+    var managerStatus by mutableStateOf("")
     var pinProbe by mutableStateOf(SettingsPrefs.pinProbe(context))
     var pinStatus by mutableStateOf("")
     // Variant-switch freeze: once this boot has activated, the loaded variant cannot be
@@ -392,56 +398,123 @@ private fun LazyListScope.SchemeBlock(
                     color = MiuixTheme.colorScheme.onBackgroundVariant,
                 )
             }
-            if (state.ksudVariantStatus.isNotEmpty()) {
+            // ---- Root manager: auto-detect what is installed, like ghostlock ----------------
+            val managerItems = buildList {
+                add(
+                    context.getString(
+                        if (RootManagers.installed(context).isEmpty()) {
+                            R.string.settings_manager_auto_none
+                        } else {
+                            R.string.settings_manager_auto
+                        },
+                        state.managerLabel,
+                    ),
+                )
+                RootManagers.BUILTIN.forEach { add(it.label) }
+                add(context.getString(R.string.settings_manager_bundled))
+            }
+            val managerIndex = when (state.managerChoice) {
+                RootManagers.BUNDLED -> managerItems.lastIndex
+                "" -> 0
+                else -> RootManagers.BUILTIN.indexOfFirst { it.packageName == state.managerChoice }
+                    .takeIf { it >= 0 }?.plus(1) ?: 0
+            }
+            if (state.managerStatus.isNotEmpty()) {
                 Text(
-                    text = state.ksudVariantStatus,
+                    text = state.managerStatus,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                     fontSize = 12.sp,
                     color = MiuixTheme.colorScheme.onBackgroundVariant,
                 )
             }
             OverlayDropdownPreference(
-                title = stringResource(R.string.settings_ksud_variant),
-                summary = stringResource(
-                    when {
-                        !standaloneRoute -> R.string.settings_ksud_variant_locked
-                        state.kernelActivated -> R.string.settings_ksud_variant_active
-                        else -> R.string.settings_ksud_variant_summary
-                    },
-                ),
-                items = listOf(
-                    stringResource(R.string.settings_ksud_variant_default),
-                    stringResource(R.string.settings_ksud_variant_next),
-                ),
+                title = stringResource(R.string.settings_manager),
+                summary = stringResource(R.string.settings_manager_summary),
+                items = managerItems,
                 startAction = {
                     Icon(
                         Icons.Rounded.Memory,
                         modifier = Modifier.padding(end = 6.dp),
-                        contentDescription = stringResource(R.string.settings_ksud_variant),
+                        contentDescription = stringResource(R.string.settings_manager),
                         tint = MiuixTheme.colorScheme.onBackground,
                     )
                 },
-                selectedIndex = (if (standaloneRoute) state.ksudVariant else KsudVariant.Default)
-                    .ordinal.coerceIn(0, KsudVariant.entries.size - 1),
+                selectedIndex = managerIndex,
                 onSelectedIndexChange = { index ->
-                    when {
-                        RunState.exploitActive -> {
-                            state.ksudVariantStatus = context.getString(R.string.settings_exec_busy_hint)
+                    if (RunState.exploitActive) {
+                        state.managerStatus = context.getString(R.string.settings_exec_busy_hint)
+                    } else {
+                        val value = when (index) {
+                            0 -> ""
+                            managerItems.lastIndex -> RootManagers.BUNDLED
+                            else -> RootManagers.BUILTIN.getOrNull(index - 1)?.packageName ?: ""
                         }
-                        kernelActivatedNow(context) -> {
-                            state.kernelActivated = true
-                            state.ksudVariantStatus = context.getString(R.string.settings_ksud_variant_active)
-                        }
-                        else -> {
-                            val next = KsudVariant.entries[index]
-                            SettingsPrefs.setKsudVariant(context, next)
-                            state.ksudVariant = next
-                            state.ksudVariantStatus = ""
-                        }
+                        SettingsPrefs.setManagerPackage(context, value)
+                        RootManagers.invalidate()
+                        state.managerChoice = value
+                        state.managerLabel = RootManagers.label(context)
+                        state.managerDetail = RootManagers.detail(context)
+                        state.managerStatus = context.getString(
+                            R.string.settings_manager_status,
+                            state.managerLabel,
+                            state.managerDetail,
+                        )
                     }
                 },
-                enabled = standaloneRoute && !state.kernelActivated,
             )
+            // The bundled fork only matters in fallback mode (it also picks --package-name).
+            if (state.managerChoice == RootManagers.BUNDLED) {
+                if (state.ksudVariantStatus.isNotEmpty()) {
+                    Text(
+                        text = state.ksudVariantStatus,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                        fontSize = 12.sp,
+                        color = MiuixTheme.colorScheme.onBackgroundVariant,
+                    )
+                }
+                OverlayDropdownPreference(
+                    title = stringResource(R.string.settings_ksud_variant),
+                    summary = stringResource(
+                        when {
+                            !standaloneRoute -> R.string.settings_ksud_variant_locked
+                            state.kernelActivated -> R.string.settings_ksud_variant_active
+                            else -> R.string.settings_ksud_variant_summary
+                        },
+                    ),
+                    items = listOf(
+                        stringResource(R.string.settings_ksud_variant_default),
+                        stringResource(R.string.settings_ksud_variant_next),
+                    ),
+                    startAction = {
+                        Icon(
+                            Icons.Rounded.Memory,
+                            modifier = Modifier.padding(end = 6.dp),
+                            contentDescription = stringResource(R.string.settings_ksud_variant),
+                            tint = MiuixTheme.colorScheme.onBackground,
+                        )
+                    },
+                    selectedIndex = (if (standaloneRoute) state.ksudVariant else KsudVariant.Default)
+                        .ordinal.coerceIn(0, KsudVariant.entries.size - 1),
+                    onSelectedIndexChange = { index ->
+                        when {
+                            RunState.exploitActive -> {
+                                state.ksudVariantStatus = context.getString(R.string.settings_exec_busy_hint)
+                            }
+                            kernelActivatedNow(context) -> {
+                                state.kernelActivated = true
+                                state.ksudVariantStatus = context.getString(R.string.settings_ksud_variant_active)
+                            }
+                            else -> {
+                                val next = KsudVariant.entries[index]
+                                SettingsPrefs.setKsudVariant(context, next)
+                                state.ksudVariant = next
+                                state.ksudVariantStatus = ""
+                            }
+                        }
+                    },
+                    enabled = standaloneRoute && !state.kernelActivated,
+                )
+            }
             if (state.payloadScheme != PayloadScheme.Default) {
                 if (state.pinStatus.isNotEmpty()) {
                     val running = stringResource(R.string.settings_pin_probe_running)

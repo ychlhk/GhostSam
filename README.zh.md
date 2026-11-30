@@ -144,6 +144,39 @@ payload 读取少量由 App 经 ADB 注入的 `GHOSTSAM_*` 环境变量（例如
 清单与语义以 payload 源码为准（`exploit/src/common/options.*`）；App 的 UI
 仅暴露安全子集。
 
+## 根管理器适配
+
+GhostSam 会自动识别已安装的根管理器，并 late-load **它自己的内核模块**，不再需要手动在
+KernelSU / KernelSU-Next 之间切换：
+
+| 管理器 | 包名 | daemon（取自管理器 APK） | 内核模块 |
+| ------ | ---- | ------------------------ | -------- |
+| KernelSU（稳定版 / `-pr`） | `me.weishu.kernelsu[.pr]` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| KernelSU-Next | `com.rifsxd.ksunext` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| SukiSU Ultra（稳定版 / `-pr`） | `com.sukisu.ultra[.pr]` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| ReSukiSU | `com.resukisu.resukisu` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| BakaSU | `org.bakasu.bakasu` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| KowSU | `com.kowx712.supermanager` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| APatch | `me.bmax.apatch` | `lib/arm64/libapd.so` | `kernelpatch.ko` |
+
+原理（与 ghostlock 的管理器扫描一致）：
+
+1. App 先查内置包名表，再扫描启动器应用里带 `libksud.so` / `libapd.so` 的包（改包名的管理器
+   也能识别）。
+2. daemon 二进制**直接取自管理器 APK**，按原流程投放到 `/data/local/tmp/ksud`。
+3. `ksud|apd late-load` 用的 ko 就嵌在 daemon 里（每个 KMI 一份），因此 uapi 版本、管理器
+   包名/签名、模块名天然与已安装的管理器一致——不需要按管理器重编 ko，也不做运行时 patch。
+4. Ghostlock（默认）路径还会把管理器包名通过 `GHOSTSAM_KSU_PACKAGE` 传给 `su_daemon`，作为
+   `late-load --package-name`；变量缺失时退回 `me.weishu.kernelsu`。
+
+仓库内的 `payloads/ksud/ksud` 与 `ksud-next` 保留为回退项（设置 → 根管理器 → 内置 ksud）。
+默认（Ghostlock）路径需要重新构建原生 payload（`make`）才能拿到 `GHOSTSAM_KSU_PACKAGE` 与
+KernelPatch 校验回退；DirtyFrag（独立）路径只改 APK 即可生效。
+
+APatch 说明：`apd late-load` 会从管理器 APK assets 取 `kernelpatch.ko` 加载并自行应用 Magisk
+策略，能否成功取决于 KernelPatch 是否支持该内核（三星 5.10 / Exynos 属于尽力而为）；
+`--allow-shell` 不是 apd 的参数，失败时会自动用精简 argv 重试。
+
 ## 与 DFRoot 的关系
 
 [DFRoot](https://github.com/diabl0w/DFRoot)（@diabl0w）是公开 DirtyFrag 技术

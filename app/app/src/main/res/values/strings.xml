@@ -19,7 +19,7 @@
     <string name="home_status_noksu_enabled_detail">KernelSU not loaded · socket channel active until reboot</string>
     <string name="home_status_standalone">Ready</string>
     <string name="home_status_standalone_detail">Tap to execute for temporary root</string>
-    <string name="home_status_next_spoofed_hint">Spoofed manager is found by signature scan (first check may be slower)</string>
+    <string name="home_status_next_spoofed_hint">Manager found by native-lib scan (renamed build)</string>
     <string name="home_root_tmp_mode">temporary root channel</string>
     <string name="home_status_working">Executing</string>
     <string name="home_status_working_detail">Race in progress, keep waiting…</string>
@@ -288,7 +288,7 @@
     <string name="exploit_done">Done</string>
 
     <string name="exploit_fail_shizuku">No privileged channel (wireless debugging not connected / Shizuku not granted)</string>
-    <string name="exploit_fail_manager_missing">KernelSU Manager is not installed, install it before running</string>
+    <string name="exploit_fail_manager_missing">No root manager installed — install KernelSU, KernelSU-Next, SukiSU Ultra, ReSukiSU, BakaSU, KowSU or APatch first</string>
     <string name="exploit_fail_already_root">Root already granted, exploit not needed</string>
     <string name="exploit_fail_boot_claimed">Exploit already ran on this boot, reboot to retry</string>
     <string name="exploit_fail_uptime">Boot time below the minimum uptime</string>
@@ -314,9 +314,17 @@
     <!-- Exploit run log (app-side, i18n; the [*]/[+]/[-] prefixes live in code) -->
     <string name="exploit_log_channel_ready">privileged channel ready: %1$s</string>
     <string name="exploit_log_shizuku_missing">No privileged channel: wireless debugging not connected and Shizuku not granted</string>
-    <string name="exploit_log_manager_present">KernelSU Manager present</string>
-    <string name="exploit_log_manager_missing">KernelSU Manager not installed (%1$s), install it first</string>
+    <string name="exploit_log_manager_present">%1$s manager present</string>
+    <string name="exploit_log_manager_missing">root manager not installed (%1$s), install it first</string>
     <string name="exploit_log_ksud_variant">ksud version: %1$s</string>
+    <string name="exploit_log_root_manager">root manager: %1$s (%2$s)</string>
+    <string name="settings_manager">Root manager</string>
+    <string name="settings_manager_summary">Detected from the installed manager; its own daemon (libksud.so / libapd.so) is used for the late-load</string>
+    <string name="settings_manager_auto">Auto · %1$s</string>
+    <string name="settings_manager_auto_none">Auto · no manager installed</string>
+    <string name="settings_manager_bundled">Bundled ksud (fallback)</string>
+    <string name="settings_manager_no_daemon">no daemon, bundled ksud fallback</string>
+    <string name="settings_manager_status">%1$s · %2$s</string>
     <string name="exploit_log_root_clean">root check clean</string>
     <string name="exploit_log_already_root">Root already granted, exploit not needed</string>
     <string name="exploit_log_boot_claim_clean">boot claim clean</string>

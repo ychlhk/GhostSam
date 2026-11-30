@@ -16,6 +16,7 @@ object SettingsPrefs {
     private const val EXECUTION_MODE = "execution_mode"
     private const val PAYLOAD_SCHEME = "payload_scheme"
     private const val KSUD_VARIANT = "ksud_variant"
+    private const val MANAGER_PACKAGE = "manager_package"
     private const val PIN_PROBE = "pin_probe"
     private const val SKIP_KSU = "skip_ksu"
     private const val TCP_PERSIST = "tcp_persist"
@@ -31,6 +32,9 @@ object SettingsPrefs {
     val payloadSchemeFlow = MutableStateFlow(PayloadScheme.Default)
 
     val ksudVariantFlow = MutableStateFlow(KsudVariant.Default)
+
+    /** "" = auto-detect the installed manager, "bundled" = force the bundled ksud, else a package. */
+    val managerPackageFlow = MutableStateFlow("")
 
     val pinProbeFlow = MutableStateFlow(false)
 
@@ -83,6 +87,15 @@ object SettingsPrefs {
     fun setKsudVariant(context: Context, value: KsudVariant) {
         prefs(context).edit().putString(KSUD_VARIANT, value.name).apply()
         ksudVariantFlow.value = value
+    }
+
+    /** Root-manager choice: "" = auto-detect, "bundled" = bundled ksud, else manager package. */
+    fun managerPackage(context: Context): String =
+        prefs(context).getString(MANAGER_PACKAGE, "") ?: ""
+
+    fun setManagerPackage(context: Context, value: String) {
+        prefs(context).edit().putString(MANAGER_PACKAGE, value).apply()
+        managerPackageFlow.value = value
     }
 
     fun pinProbe(context: Context): Boolean =

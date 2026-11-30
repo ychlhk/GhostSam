@@ -159,6 +159,41 @@ and `GHOSTSAM_PARAMS_STRICT`. The authoritative list and semantics live in
 the payload sources (`exploit/src/common/options.*`); the app UI exposes the
 safe subset.
 
+## Root manager support
+
+GhostSam auto-detects the installed root manager and late-loads **that manager's own kernel
+module**, so no manual KernelSU/KernelSU-Next switch is needed:
+
+| Manager | Package | Daemon (from the manager APK) | Kernel module |
+| ------- | ------- | ----------------------------- | ------------- |
+| KernelSU (stable / `-pr`) | `me.weishu.kernelsu[.pr]` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| KernelSU-Next | `com.rifsxd.ksunext` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| SukiSU Ultra (stable / `-pr`) | `com.sukisu.ultra[.pr]` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| ReSukiSU | `com.resukisu.resukisu` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| BakaSU | `org.bakasu.bakasu` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| KowSU | `com.kowx712.supermanager` | `lib/arm64/libksud.so` | `kernelsu.ko` |
+| APatch | `me.bmax.apatch` | `lib/arm64/libapd.so` | `kernelpatch.ko` |
+
+How it works (same trick as ghostlock's manager scanner):
+
+1. The app looks for the catalog packages, then scans the launcher set for any app that ships
+   `libksud.so` / `libapd.so` (this also covers renamed/spoofed manager builds).
+2. The daemon binary is taken **from the manager APK** and staged like before (`/data/local/tmp/ksud`).
+3. `ksud|apd late-load` carries the matching module for every KMI inside the daemon itself, so the
+   uapi version, manager package/signature and module name always match the installed manager.
+   Nothing is compiled per manager and nothing is patched at runtime.
+4. The standard (Ghostlock) route additionally passes `--package-name` (manager package) through
+   `GHOSTSAM_KSU_PACKAGE`; `su_daemon` defaults to `me.weishu.kernelsu` when the variable is absent.
+
+The bundled `payloads/ksud/ksud` and `ksud-next` remain as a fallback for setups without a manager
+daemon (`Settings -> Root manager -> Bundled ksud`). The standard route needs the native payloads
+rebuilt (`make`) for the `GHOSTSAM_KSU_PACKAGE` plumbing and the KernelPatch verification fallback;
+the DirtyFrag standalone route picks up the change with the APK alone.
+
+APatch note: `apd late-load` loads `kernelpatch.ko` from the manager APK assets and then applies the
+Magisk policy itself; whether it succeeds depends on KernelPatch supporting the kernel (Samsung
+5.10/Exynos is best-effort). `--allow-shell` is not an `apd` flag, so the argv is retried without it.
+
 ## Relationship to DFRoot
 
 [DFRoot](https://github.com/diabl0w/DFRoot) by @diabl0w is a focused,
