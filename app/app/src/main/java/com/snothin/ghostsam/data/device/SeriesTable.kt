@@ -77,7 +77,7 @@ internal object SeriesTable {
             preloadPath = "/data/local/tmp/preload.so",
             experimental = true,
             customLine = true,
-            preferBundledKsud = true,
+            preferBundledKsud = false,
             codenames = setOf(
                 "pa2q",
             ),
