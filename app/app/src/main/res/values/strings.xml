@@ -326,6 +326,9 @@
     <string name="settings_manager_no_daemon">no daemon, bundled ksud fallback</string>
     <string name="settings_manager_status">%1$s · %2$s</string>
     <string name="exploit_log_root_clean">root check clean</string>
+    <string name="exploit_log_already_root_override">already rooted; continuing because the research switch is on</string>
+    <string name="settings_allow_rooted">Run when already rooted</string>
+    <string name="settings_allow_rooted_summary">Research switch: skip the "already rooted" refusal so the chain can be tested on a rooted device. It writes kernel memory — a wrong offset can crash or reboot the phone.</string>
     <string name="exploit_log_already_root">Root already granted, exploit not needed</string>
     <string name="exploit_log_boot_claim_clean">boot claim clean</string>
     <string name="exploit_log_series">series: %1$s (%2$s)</string>

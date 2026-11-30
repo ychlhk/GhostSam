@@ -326,6 +326,9 @@
     <string name="settings_manager_no_daemon">无 daemon，回退内置 ksud</string>
     <string name="settings_manager_status">%1$s · %2$s</string>
     <string name="exploit_log_root_clean">root 检查通过</string>
+    <string name="exploit_log_already_root_override">已 root；研究开关已打开，继续执行</string>
+    <string name="settings_allow_rooted">已 root 时仍执行</string>
+    <string name="settings_allow_rooted_summary">研究开关：跳过“已 root”拒绝，便于在已有 root 的机器上测试。会写内核内存，偏移错可能崩溃或重启。</string>
     <string name="exploit_log_already_root">已获得 root 权限，无需再次执行</string>
     <string name="exploit_log_boot_claim_clean">boot claim 通过</string>
     <string name="exploit_log_series">系列: %1$s（%2$s）</string>

@@ -127,6 +127,7 @@ private class SettingsMainState(
     var managerLabel by mutableStateOf(RootManagers.label(context))
     var managerDetail by mutableStateOf(RootManagers.detail(context))
     var managerStatus by mutableStateOf("")
+    var allowRooted by mutableStateOf(ExploitPrefs.allowRootedRun(context))
     var pinProbe by mutableStateOf(SettingsPrefs.pinProbe(context))
     var pinStatus by mutableStateOf("")
     // Variant-switch freeze: once this boot has activated, the loaded variant cannot be
@@ -513,6 +514,29 @@ private fun LazyListScope.SchemeBlock(
                         }
                     },
                     enabled = standaloneRoute && !state.kernelActivated,
+                )
+            }
+            if (state.payloadScheme == PayloadScheme.Default) {
+                SwitchPreference(
+                    title = stringResource(R.string.settings_allow_rooted),
+                    summary = stringResource(R.string.settings_allow_rooted_summary),
+                    startAction = {
+                        Icon(
+                            Icons.Rounded.Troubleshoot,
+                            modifier = Modifier.padding(end = 6.dp),
+                            contentDescription = stringResource(R.string.settings_allow_rooted),
+                            tint = MiuixTheme.colorScheme.onBackground,
+                        )
+                    },
+                    checked = state.allowRooted,
+                    onCheckedChange = { checked ->
+                        if (RunState.exploitActive) {
+                            state.schemeStatus = context.getString(R.string.settings_exec_busy_hint)
+                        } else {
+                            ExploitPrefs.setAllowRootedRun(context, checked)
+                            state.allowRooted = checked
+                        }
+                    },
                 )
             }
             if (state.payloadScheme != PayloadScheme.Default) {
