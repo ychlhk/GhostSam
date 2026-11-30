@@ -51,10 +51,13 @@ jobs:
         run: |
           set -x
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.15729638"
-          make -C exploit s26 s22 zf8 || true
+          make -C exploit s25 s26 s22 zf8 || true
           cp -v exploit/build/s26/embed/su_daemon_aarch64_pie app/app/src/main/assets/payloads/s26/su_daemon || true
           cp -v exploit/build/s22/bin/cve-2026-43499-root      app/app/src/main/assets/payloads/s22/su_daemon || true
           cp -v exploit/build/zf8/bin/su_daemon                app/app/src/main/assets/payloads/zf8/su_daemon || true
+          mkdir -p app/app/src/main/assets/payloads/s25
+          cp -v exploit/build/s25/bin/preload.so                 app/app/src/main/assets/payloads/s25/preload.so || true
+          cp -v exploit/build/s25/embed/su_daemon_aarch64_pie    app/app/src/main/assets/payloads/s25/su_daemon || true
           ls -l app/app/src/main/assets/payloads/*/su_daemon
 
       - name: Build release APK

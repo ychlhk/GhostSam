@@ -66,6 +66,22 @@ internal object SeriesTable {
                 "S948WVLU1AZCF", "S948WVLU2AZDE", "S948ZSCS1AZF2", "S948ZSCS1AZHL",
             ),
         ),
+        // S25 / S25+ (android15-6.6): single extracted baseline, experimental.
+        Series(
+            id = "s25",
+            kmi = "android15-6.6",
+            preloadPath = "/data/local/tmp/preload.so",
+            experimental = true,
+            customLine = true,
+            codenames = emptySet(),
+            models = setOf(
+                "SM-S9360", "SM-S936B", "SM-S936E", "SM-S936N", "SM-S936Q", "SM-S936U",
+                "SM-S936U1", "SM-S936W", "SM-S936Z",
+            ),
+            builds = setOf(
+                "S9360ZCSCCZG1",
+            ),
+        ),
         Series(
             id = "zf8",
             kmi = "android16-6.12",
