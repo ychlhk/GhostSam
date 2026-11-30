@@ -10,6 +10,9 @@ internal object SeriesTable {
         val preloadPath: String,
         val experimental: Boolean,
         val customLine: Boolean,
+        /** Auto-detection skips the manager daemon and uses the bundled ksud: the manager's own
+         *  daemon/ko has been observed to reboot this platform right after a successful load. */
+        val preferBundledKsud: Boolean,
         val codenames: Set<String>,
         val models: Set<String>,
         val builds: Set<String>,
@@ -22,6 +25,7 @@ internal object SeriesTable {
             preloadPath = "/data/local/tmp/preload.so",
             experimental = false,
             customLine = true,
+            preferBundledKsud = false,
             codenames = setOf(
                 "m1q", "m2q", "m3q", "m1s", "m2s",
             ),
@@ -73,6 +77,7 @@ internal object SeriesTable {
             preloadPath = "/data/local/tmp/preload.so",
             experimental = true,
             customLine = true,
+            preferBundledKsud = true,
             codenames = setOf(
                 "pa2q",
             ),
@@ -90,6 +95,7 @@ internal object SeriesTable {
             preloadPath = "/data/local/tmp/preload.so",
             experimental = true,
             customLine = true,
+            preferBundledKsud = false,
             codenames = setOf(
                 "q8q", "h8q",
             ),
@@ -122,6 +128,7 @@ internal object SeriesTable {
             preloadPath = "/data/local/tmp/preload.so",
             experimental = false,
             customLine = true,
+            preferBundledKsud = false,
             codenames = setOf(
                 "b0q", "r0q", "g0q", "r0s", "g0s", "b0s",
             ),

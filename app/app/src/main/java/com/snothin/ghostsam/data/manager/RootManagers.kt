@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import com.snothin.ghostsam.R
+import com.snothin.ghostsam.data.device.DeviceMatcher
+import com.snothin.ghostsam.data.device.DeviceSnapshot
 import com.snothin.ghostsam.data.prefs.KsudVariant
 import com.snothin.ghostsam.data.prefs.SettingsPrefs
 import java.io.File
@@ -74,6 +76,9 @@ object RootManagers {
     fun selected(context: Context): RootManager? {
         val pref = SettingsPrefs.managerPackage(context)
         if (pref == BUNDLED) return null
+        // Auto mode: a series may pin the bundled ksud (its manager daemon/ko is known to misbehave
+        // on that platform). An explicit manager pick still wins.
+        if (pref.isEmpty() && prefersBundled(context)) return null
         scan(context)
         if (pref.isNotEmpty()) {
             installedCache.firstOrNull { it.packageName == pref }?.let { return it }
@@ -95,6 +100,11 @@ object RootManagers {
 
     fun daemonFile(context: Context, packageName: String): File? =
         daemonFile(context.packageManager, packageName)
+
+    /** True when the matched series asks for the bundled ksud in auto mode. */
+    private fun prefersBundled(context: Context): Boolean = runCatching {
+        DeviceMatcher.match(DeviceSnapshot.current()).series?.preferBundledKsud == true
+    }.getOrDefault(false)
 
     /** `--package-name` for the late-load argv: the manager owning the ko, or the bundled fork. */
     fun lateLoadPackage(context: Context): String =

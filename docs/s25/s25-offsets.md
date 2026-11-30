@@ -58,6 +58,18 @@ Verified against static objects in `vmlinux` from `boot_a`:
   (0x18/0x20). The s25 build now passes `-DFOPS_LLSEEK_OFF=0x08 -DFOPS_READ_OFF=0x10
   -DFOPS_WRITE_OFF=0x18 -DFOPS_SHOW_FDINFO_OFF=0xd0`.
 
+## Device results (SM-S9360, S9360ZCSCCZG1, 6.6.98)
+
+| Path | Result |
+|---|---|
+| DirtyFrag (standalone) + **bundled ksud** | **works**: `kernelsu=up`, `KernelSU 验证通过（uid=0）`, exit 0 in 0.6s; SELinux stays Enforcing, uptime keeps counting, no reboot |
+| DirtyFrag (standalone) + **manager daemon** (KernelSU `libksud.so`) | loads, then the device reboots immediately after the success line |
+| Ghostlock / pselect (`s25` series) | params + slide OK (slide self-consistent with the tracefs caller); dies in the futex PI path: `_raw_spin_trylock` on NULL from `rt_mutex_adjust_prio_chain`, waiter+0x58 (`waiter->lock`) read as 0 |
+
+Because of the second row the `s25` series sets `preferBundledKsud = true`: auto-detection skips the
+manager daemon (an explicit pick in Settings still wins). The pselect port still needs the 6.6
+`rt_mutex_waiter` / fake-page work; DirtyFrag is the usable route for this platform today.
+
 ## Still missing before this can run
 
 1. A `s25` series in `exploit/src/series/` (pselect chain, `KSU_KMI=android15-6.6`) plus a Makefile
