@@ -45,6 +45,18 @@ jobs:
             || "$SDKM" --channel=2 "platforms;android-37" \
             || echo "android-37 platform unavailable"
 
+      # The prebuilt su_daemon in assets predates the GHOSTSAM_KSU_PACKAGE plumbing, so rebuild
+      # the three series helpers with the pinned NDK and stage them into the APK assets.
+      - name: Build native payloads
+        run: |
+          set -x
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.15729638"
+          make -C exploit s26 s22 zf8 || true
+          cp -v exploit/build/s26/embed/su_daemon_aarch64_pie app/app/src/main/assets/payloads/s26/su_daemon || true
+          cp -v exploit/build/s22/bin/cve-2026-43499-root      app/app/src/main/assets/payloads/s22/su_daemon || true
+          cp -v exploit/build/zf8/bin/su_daemon                app/app/src/main/assets/payloads/zf8/su_daemon || true
+          ls -l app/app/src/main/assets/payloads/*/su_daemon
+
       - name: Build release APK
         working-directory: app
         run: |
