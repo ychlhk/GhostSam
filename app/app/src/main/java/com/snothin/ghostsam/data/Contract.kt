@@ -49,6 +49,11 @@ object Contract {
     /** Calibration ladder: slide | selinux | carrier (absent = full chain). */
     const val ENV_STAGE = "GHOSTSAM_STAGE"
 
+    /** Quarantine marker written by the payload (exploit/src/common/log.h STR_WALK_QUARANTINE):
+     *  the failed walk left a residue and the whole process parked itself — it must not be killed,
+     *  and only a reboot clears the state. Keep the two strings in sync. */
+    const val WALK_QUARANTINE = "process quarantined"
+
     /** Manager package for the standard route's late-load argv (`--package-name`); resolved from
      *  the installed manager by RootManagers, default `me.weishu.kernelsu` in su_daemon. */
     const val ENV_KSU_PACKAGE = "GHOSTSAM_KSU_PACKAGE"

@@ -308,6 +308,7 @@
     <string name="standalone_log_build_unlisted">build %1$s 未收录于 %2$s（已收录 %3$d 条）</string>
     <string name="exploit_fail_timeout">Exploit 执行超时</string>
     <string name="exploit_fail_stall">Exploit 停滞（无新输出）</string>
+    <string name="exploit_fail_quarantine">Walk 未收敛——进程已隔离，重启后继续</string>
     <string name="exploit_fail_verify">KernelSU 验证超时</string>
     <string name="exploit_fail_unknown">未知错误</string>
 
@@ -382,6 +383,7 @@
     <string name="exploit_log_exit_unknown">未获取到退出码（无 boot 记录），改用独立证据验证</string>
     <string name="exploit_log_exit_via_finish_marker">payload 已完成，继续独立验证</string>
     <string name="exploit_log_fail_stall">exploit 停滞 %1$ds（无新输出）</string>
+    <string name="exploit_log_fail_quarantine">walk 未收敛，进程已隔离；重启后继续（不要杀进程）</string>
     <string name="exploit_log_fail_timeout">exploit 总超时 %1$ds</string>
     <string name="exploit_log_fail_verify">KernelSU 验证超时（模块未加载或 su 无应答）</string>
     <string name="exploit_log_verify_wait">验证中：模块未加载 / su 不可用（%1$ds）</string>
