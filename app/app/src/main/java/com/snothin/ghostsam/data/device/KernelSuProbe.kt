@@ -61,7 +61,7 @@ object KernelSuProbe {
 
     /** Module name currently loaded (`kernelsu` / `kernelpatch`), null when none is readable. */
     fun loadedModule(): String? = runCatching {
-        File("/proc/modules").lineSequence().firstNotNullOfOrNull { line ->
+        File("/proc/modules").readText().lineSequence().firstNotNullOfOrNull { line ->
             MODULES.firstOrNull { line.startsWith("$it ") }
         }
     }.getOrNull()
