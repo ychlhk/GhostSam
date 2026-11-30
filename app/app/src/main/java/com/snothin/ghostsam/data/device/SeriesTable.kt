@@ -73,7 +73,9 @@ internal object SeriesTable {
             preloadPath = "/data/local/tmp/preload.so",
             experimental = true,
             customLine = true,
-            codenames = emptySet(),
+            codenames = setOf(
+                "pa2q",
+            ),
             models = setOf(
                 "SM-S9360", "SM-S936B", "SM-S936E", "SM-S936N", "SM-S936Q", "SM-S936U",
                 "SM-S936U1", "SM-S936W", "SM-S936Z",

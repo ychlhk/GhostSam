@@ -8,7 +8,7 @@ stays fail-closed.
 
 | | |
 |---|---|
-| Device | SM-S9360, build `S9360ZCSCCZG1` |
+| Device | SM-S9360 (`pa2q`), build `S9360ZCSCCZG1` |
 | Kernel | `6.6.98-android15-8-p5a696e2-abogkiS9360ZCSCCZG1-4k` (built 2026-07-08) |
 | KMI | `android15-6.6` |
 | Link base | `0xffffffc080000000` (`_text`, 114,268 kallsyms symbols recovered from `Image`) |
