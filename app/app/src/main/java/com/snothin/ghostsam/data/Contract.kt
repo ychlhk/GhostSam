@@ -46,6 +46,9 @@ object Contract {
     /** Diagnose mode: params + slide only, no kernel writes (baseline calibration). */
     const val ENV_DIAG = "GHOSTSAM_DIAG"
 
+    /** Calibration ladder: slide | selinux | carrier (absent = full chain). */
+    const val ENV_STAGE = "GHOSTSAM_STAGE"
+
     /** Manager package for the standard route's late-load argv (`--package-name`); resolved from
      *  the installed manager by RootManagers, default `me.weishu.kernelsu` in su_daemon. */
     const val ENV_KSU_PACKAGE = "GHOSTSAM_KSU_PACKAGE"

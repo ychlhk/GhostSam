@@ -327,6 +327,12 @@
     <string name="settings_manager_status">%1$s · %2$s</string>
     <string name="exploit_log_root_clean">root check clean</string>
     <string name="exploit_log_already_root_override">already rooted; continuing because the research switch is on</string>
+    <string name="settings_stage">Calibration stage</string>
+    <string name="settings_stage_summary">Stop after the selected stage: slide = params + KASLR leak only (no kernel writes), selinux = also flip enforcing, carrier = also build the misc/simple_attr carrier. "Full chain" is the normal run.</string>
+    <string name="settings_stage_full">Full chain</string>
+    <string name="settings_stage_slide">Stop after slide</string>
+    <string name="settings_stage_selinux">Stop after SELinux</string>
+    <string name="settings_stage_carrier">Stop after carrier</string>
     <string name="settings_diag_mode">Diagnose only (no kernel writes)</string>
     <string name="settings_diag_mode_summary">Stops after the params/slide check: validates the baseline without touching kernel memory. Use it while calibrating a new series.</string>
     <string name="settings_allow_rooted">Run when already rooted</string>

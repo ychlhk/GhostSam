@@ -128,7 +128,7 @@ private class SettingsMainState(
     var managerDetail by mutableStateOf(RootManagers.detail(context))
     var managerStatus by mutableStateOf("")
     var allowRooted by mutableStateOf(ExploitPrefs.allowRootedRun(context))
-    var diagMode by mutableStateOf(ExploitPrefs.diagMode(context))
+    var stage by mutableStateOf(ExploitPrefs.stage(context))
     var pinProbe by mutableStateOf(SettingsPrefs.pinProbe(context))
     var pinStatus by mutableStateOf("")
     // Variant-switch freeze: once this boot has activated, the loaded variant cannot be
@@ -518,24 +518,30 @@ private fun LazyListScope.SchemeBlock(
                 )
             }
             if (state.payloadScheme == PayloadScheme.Default) {
-                SwitchPreference(
-                    title = stringResource(R.string.settings_diag_mode),
-                    summary = stringResource(R.string.settings_diag_mode_summary),
+                OverlayDropdownPreference(
+                    title = stringResource(R.string.settings_stage),
+                    summary = stringResource(R.string.settings_stage_summary),
+                    items = listOf(
+                        stringResource(R.string.settings_stage_full),
+                        stringResource(R.string.settings_stage_slide),
+                        stringResource(R.string.settings_stage_carrier),
+                    ),
                     startAction = {
                         Icon(
                             Icons.Rounded.Troubleshoot,
                             modifier = Modifier.padding(end = 6.dp),
-                            contentDescription = stringResource(R.string.settings_diag_mode),
+                            contentDescription = stringResource(R.string.settings_stage),
                             tint = MiuixTheme.colorScheme.onBackground,
                         )
                     },
-                    checked = state.diagMode,
-                    onCheckedChange = { checked ->
+                    selectedIndex = ExploitPrefs.STAGES.indexOf(state.stage).coerceAtLeast(0),
+                    onSelectedIndexChange = { index ->
                         if (RunState.exploitActive) {
                             state.schemeStatus = context.getString(R.string.settings_exec_busy_hint)
                         } else {
-                            ExploitPrefs.setDiagMode(context, checked)
-                            state.diagMode = checked
+                            val next = ExploitPrefs.STAGES.getOrElse(index) { "full" }
+                            ExploitPrefs.setStage(context, next)
+                            state.stage = next
                         }
                     },
                 )

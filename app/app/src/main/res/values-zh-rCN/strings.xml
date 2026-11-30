@@ -327,6 +327,12 @@
     <string name="settings_manager_status">%1$s · %2$s</string>
     <string name="exploit_log_root_clean">root 检查通过</string>
     <string name="exploit_log_already_root_override">已 root；研究开关已打开，继续执行</string>
+    <string name="settings_stage">调试阶段</string>
+    <string name="settings_stage_summary">停在所选阶段：slide = 只做参数匹配和 KASLR 泄漏（不写内核）；selinux = 再翻一次 enforcing；carrier = 再搭好 misc/simple_attr 载体。“完整链”是正常执行。</string>
+    <string name="settings_stage_full">完整链</string>
+    <string name="settings_stage_slide">停在 slide</string>
+    <string name="settings_stage_selinux">停在 SELinux</string>
+    <string name="settings_stage_carrier">停在 carrier</string>
     <string name="settings_diag_mode">仅诊断（不写内核）</string>
     <string name="settings_diag_mode_summary">只跑到参数匹配和 slide 泄漏，不进入 SELinux/carrier/root 阶段。用于校准新系列时避免 panic。</string>
     <string name="settings_allow_rooted">已 root 时仍执行</string>
