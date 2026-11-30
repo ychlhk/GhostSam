@@ -44,6 +44,20 @@ Cross-checks that passed:
   `record + 16`.
 * `phys_load` derived from `/proc/iomem` agrees with the `kimage_voffset` relation used by `root.c`.
 
+## Kernel layout checks (from the image, not assumptions)
+
+Verified against static objects in `vmlinux` from `boot_a`:
+
+* `struct miscdevice` (`uinput_misc`): minor 0x00 = 223, name 0x08 -> "uinput",
+  fops 0x10 -> `uinput_fops`, list 0x18, nodename 0x40 = NULL, mode 0x48 = 0.
+  The pselect `MISC_STRUCT_*` constants match 6.6.
+* `struct simple_attr` (`simple_attr_read` disassembly): get 0x00, get_buf 0x10,
+  data 0x40 (`file->private_data` 0xd8), fmt 0x48, mutex 0x50. Matches `ATTR_*`.
+* `struct file_operations` (`fops_u64`): `debugfs_attr_read` at **0x10**,
+  `debugfs_attr_write` at **0x18** - i.e. 8 bytes earlier than the 6.12 chain
+  (0x18/0x20). The s25 build now passes `-DFOPS_LLSEEK_OFF=0x08 -DFOPS_READ_OFF=0x10
+  -DFOPS_WRITE_OFF=0x18 -DFOPS_SHOW_FDINFO_OFF=0xd0`.
+
 ## Still missing before this can run
 
 1. A `s25` series in `exploit/src/series/` (pselect chain, `KSU_KMI=android15-6.6`) plus a Makefile
