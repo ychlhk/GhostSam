@@ -88,6 +88,7 @@ private class MoreScreenState(val context: Context) {
     var allowShell by mutableStateOf(ExploitPrefs.allowShellEnabled(context))
     var autoSoftReboot by mutableStateOf(ExploitPrefs.autoSoftRebootEnabled(context))
     var paramsFallback by mutableStateOf(ExploitPrefs.paramsFallback(context))
+    var parkAtFire by mutableStateOf(ExploitPrefs.parkAtFire(context))
 
     fun onCustomEnabledChange(enabled: Boolean) {
         customEnabled = enabled
@@ -359,6 +360,24 @@ private fun LazyListScope.ExploitParamsBlock(state: MoreScreenState, standaloneR
                 onCheckedChange = {
                     state.paramsFallback = it
                     ExploitPrefs.setParamsFallback(context, it)
+                },
+            )
+            DividerMiuix()
+            SwitchPreference(
+                title = stringResource(R.string.exploit_park_at_fire),
+                summary = stringResource(R.string.exploit_park_at_fire_summary),
+                startAction = {
+                    Icon(
+                        Icons.Rounded.HourglassTop,
+                        modifier = Modifier.padding(end = 6.dp),
+                        contentDescription = stringResource(R.string.exploit_park_at_fire),
+                        tint = MiuixTheme.colorScheme.onBackground,
+                    )
+                },
+                checked = state.parkAtFire,
+                onCheckedChange = {
+                    state.parkAtFire = it
+                    ExploitPrefs.setParkAtFire(context, it)
                 },
             )
         }

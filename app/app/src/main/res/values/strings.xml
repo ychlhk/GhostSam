@@ -101,6 +101,8 @@
     <string name="exploit_walk_delay_summary">Delay before the main pulse, ms (0-1000, default 120)</string>
     <string name="exploit_params_fallback">Same-line fallback</string>
     <string name="exploit_params_fallback_summary">Borrow params from the nearest build with the same codename (experimental, may not match)</string>
+    <string name="exploit_park_at_fire">Freeze at the fire (diagnostic)</string>
+    <string name="exploit_park_at_fire_summary">Payload stops itself the instant the walk fires (no verdict, no carrier): separates a dirty fire from post-fire detonation. The run ends here and needs a reboot</string>
     <string name="exploit_debug">Debug logging</string>
     <string name="exploit_debug_summary">Enable payload pr_debug and chain debug logs (diagnostics)</string>
     <string name="exploit_load_gate">Low-load check</string>
@@ -351,6 +353,7 @@
     <string name="exploit_log_build_unlisted_custom">build %1$s not listed for %2$s (%3$d recorded · One UI %4$s), using custom param line</string>
     <string name="exploit_log_series_experimental">series %1$s has no on-device regression yet, treat results as provisional</string>
     <string name="exploit_log_probe_stalled">device read timed out momentarily (common when the device is busy), skipped, the payload keeps running</string>
+    <string name="exploit_log_fire_silence">walk fired: channel probes paused for %1$d s (a freshly spawned sh is what walks the dangling PI waiter and panics the kernel)</string>
     <string name="exploit_log_channel_healed">%1$s: channel hiccup, auto-recovered and continuing</string>
     <string name="exploit_log_channel_healed_detail">%1$s: channel hiccup, auto-recovered and continuing (%2$s)</string>
     <string name="exploit_log_root_baseline">device already has root (module/su present), completion is judged by the payload boot record only (no early stop on root evidence)</string>

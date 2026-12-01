@@ -100,6 +100,8 @@
     <string name="exploit_walk_delay_summary">主脉冲触发前的等待毫秒数（0-1000），默认 120ms</string>
     <string name="exploit_params_fallback">同线兜底</string>
     <string name="exploit_params_fallback_summary">未收录固件借用「同代号最近 build」的参数（实验性，可能不匹配）</string>
+    <string name="exploit_park_at_fire">点火即冻结（诊断）</string>
+    <string name="exploit_park_at_fire_summary">payload 在 walk 点火的瞬间自我冻结（不出判定、不开 carrier）：用于区分「点火本身脏」和「点火后动作引爆残留」。本轮到此结束，需要重启</string>
     <string name="exploit_debug">调试日志</string>
     <string name="exploit_debug_summary">启用 payload pr_debug 与链路调试日志（诊断）</string>
     <string name="exploit_load_gate">低负载检查</string>
@@ -351,6 +353,7 @@
     <string name="exploit_log_build_unlisted_custom">build %1$s 未收录于 %2$s（已收录 %3$d 条 · One UI %4$s），将使用自定义参数线</string>
     <string name="exploit_log_series_experimental">%1$s 系列尚无真机回归，结果仅供参考</string>
     <string name="exploit_log_probe_stalled">设备读取瞬时无响应（设备忙时常见），本轮跳过，不影响 payload 执行</string>
+    <string name="exploit_log_fire_silence">已点火：通道探测静默 %1$d 秒（新起的 sh 会走进悬空的 PI 等待链并触发内核 panic）</string>
     <string name="exploit_log_channel_healed">%1$s：通道瞬时波动，已自动恢复并继续</string>
     <string name="exploit_log_channel_healed_detail">%1$s：通道瞬时波动，已自动恢复并继续（%2$s）</string>
     <string name="exploit_log_root_baseline">设备已有 root 环境（模块/su 就绪），本次完成判定只看 payload 的 boot 终态，不用 root 证据提前收尾</string>
