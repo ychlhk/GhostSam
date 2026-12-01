@@ -320,6 +320,7 @@
     <string name="exploit_log_manager_present">%1$s manager present</string>
     <string name="exploit_log_manager_missing">root manager not installed (%1$s), install it first</string>
     <string name="exploit_log_ksud_variant">ksud version: %1$s</string>
+    <string name="exploit_log_manager_missing_ok">no manager installed (%1$s) — the bundled ksud is used; temporary root still works for shell/ADB, install a manager only to grant apps</string>
     <string name="exploit_log_root_manager">root manager: %1$s (%2$s)</string>
     <string name="settings_manager">Root manager</string>
     <string name="settings_manager_summary">Detected from the installed manager; its own daemon (libksud.so / libapd.so) is used for the late-load</string>

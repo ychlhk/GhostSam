@@ -320,6 +320,7 @@
     <string name="exploit_log_manager_present">%1$s 管理器已安装</string>
     <string name="exploit_log_manager_missing">根管理器未安装（%1$s），请先安装</string>
     <string name="exploit_log_ksud_variant">ksud 版本：%1$s</string>
+    <string name="exploit_log_manager_missing_ok">未安装管理器（%1$s）— 使用内置 ksud；临时 root 对 shell/ADB 仍然可用，只有给 App 授权时才需要管理器</string>
     <string name="exploit_log_root_manager">根管理器：%1$s（%2$s）</string>
     <string name="settings_manager">根管理器</string>
     <string name="settings_manager_summary">自动识别已安装的管理器，late-load 直接使用它自带的 daemon（libksud.so / libapd.so）</string>
