@@ -34,7 +34,7 @@ stays fail-closed.
 | `system_unbound_wq_off` | `0x22fae60` | symbol |
 | `selinux_enforcing_off` | `0x255f5c0` | `selinux_state`; `enforcing` is the first member in 6.6 |
 | `phys_offset` | `0x80000000` | DRAM base (`PAGE_OFFSET` linear map) |
-| `phys_load` | `0xa8170000` | `/proc/iomem` "Kernel code"; consistent with `kimage_voffset = _text_virt - phys_load` |
+| `phys_load` | `0xa8170000` | `/proc/iomem` "Kernel code"; consistent with `kimage_voffset = _text_virt - phys_load` — **boot-variable**: a later boot reported `0xa8010000`, so the payload now refreshes it at startup (`s25_refresh_phys_load`) |
 
 Cross-checks that passed:
 
@@ -49,8 +49,10 @@ Cross-checks that passed:
 Verified against static objects in `vmlinux` from `boot_a`:
 
 * `struct miscdevice` (`uinput_misc`): minor 0x00 = 223, name 0x08 -> "uinput",
-  fops 0x10 -> `uinput_fops`, list 0x18, nodename 0x40 = NULL, mode 0x48 = 0.
-  The pselect `MISC_STRUCT_*` constants match 6.6.
+  fops 0x10 -> `uinput_fops`, **list 0x18** (the only field the chain uses), nodename 0x38 = NULL,
+  mode 0x40 = 0. Re-checked 2026-12-01 against the boot_a `Image` (kallsyms recovered with
+  vmlinux-to-elf): the earlier note had nodename/mode at 0x40/0x48, i.e. 8 bytes late; upstream 6.6
+  puts them at 0x38/0x40 and the static instance confirms both are zero. No code change needed.
 * `struct simple_attr` (`simple_attr_read` disassembly): get 0x00, get_buf 0x10,
   data 0x40 (`file->private_data` 0xd8), fmt 0x48, mutex 0x50. Matches `ATTR_*`.
 * `struct file_operations` (`fops_u64`): `debugfs_attr_read` at **0x10**,
