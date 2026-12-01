@@ -54,6 +54,10 @@ object Contract {
      *  and only a reboot clears the state. Keep the two strings in sync. */
     const val WALK_QUARANTINE = "process quarantined"
 
+    /** Diagnostic park prefix (walk.park_at_fire): the payload froze itself the instant the walk
+     *  fired, i.e. it stopped on purpose and not because a walk failed to converge. */
+    const val FIRE_PARK = "fire-park:"
+
     /** Manager package for the standard route's late-load argv (`--package-name`); resolved from
      *  the installed manager by RootManagers, default `me.weishu.kernelsu` in su_daemon. */
     const val ENV_KSU_PACKAGE = "GHOSTSAM_KSU_PACKAGE"
